@@ -1,6 +1,6 @@
 {
   "name": "easierconsole",
-  "version": "1.0.1",
+  "version": "1.1.0",
   "description": "Simple, zero-config console logger with colours.",
   "author": "Adam K Dean <adamkdean@googlemail.com>",
   "license": "GPL-3.0",
