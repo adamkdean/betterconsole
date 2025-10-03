@@ -41,12 +41,28 @@ console.error('Error here but still white')
 console.fatal('This is in red and exits')
 ```
 
+Enable log file output:
+
+```js
+import { console } from 'easierconsole'
+
+// logs will be written to both console and file
+console.setLogFile('./app.log')
+
+console.info('This appears in console and app.log')
+console.error('Errors are logged to both outputs')
+
+// disable file logging
+console.setLogFile(null)
+```
+
 ## ✨ Features
 
 * **⏰ Timestamps**: Every log message includes a precise timestamp (HH:MM:SS.mmm)
 * **🎨 color-coded levels**: Debug (gray), Info (blue), Warn (orange), Error (red), Fatal (red)
 * **📦 Object formatting**: color-aware object inspection for clearer debug output
 * **💀 Fatal logging**: `console.fatal()` exits the process with status code 1
+* **📁 File logging**: Optionally write logs to a file (plain text, no ANSI colors)
 * **⚡ Zero configuration**: No setup required, just install and import
 * **🔄 Full compatibility**: All standard Node.js console methods pass through unchanged
 * **📤 Proper streams**: Info/debug to stdout, warn/error/fatal to stderr
@@ -66,13 +82,13 @@ It's designed for developers who want better logs without the complexity of a fu
 
 `easierconsole` is **not**:
 
-- **🏗️ A full logging framework**: no file outputs, log rotation, or complex configuration
+- **🏗️ A full logging framework**: no log rotation or complex configuration
 - **📊 Structured logging**: output is human-readable, not machine-parseable JSON
 - **🏭 Production logging**: meant for development and simple applications
 - **⚙️ Configurable**: colors and format are fixed (by design, for simplicity)
 - **🚀 A performance solution**: adds formatting overhead to every log call
 
-If you need structured logs, file outputs, log levels filtering, or high-performance logging, consider libraries like `winston`, `pino`, or `bunyan`.
+If you need structured logs, log rotation, log levels filtering, or high-performance logging, consider libraries like `winston`, `pino`, or `bunyan`.
 
 ## 📚 API Reference
 
@@ -92,6 +108,11 @@ If you need structured logs, file outputs, log levels filtering, or high-perform
 
 - `console.fatal(...args)`<br>
   Fatal messages in red with red "FTL" badge, then exits process with code 1. Use for unrecoverable errors.
+
+**Configuration Methods**
+
+- `console.setLogFile(filePath)`<br>
+  Enable or disable file logging. Pass a file path to append logs to that file, or `null` to disable. File output is plain text without ANSI color codes.
 
 **Standard Methods** All other `console` methods (`log`, `table`, `time`, `timeEnd`, `trace`, etc.) work exactly as they do in Node.js.
 

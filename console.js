@@ -4,9 +4,14 @@
 
 import chalk from 'chalk'
 import util from 'node:util'
+import fs from 'node:fs'
 
 // capture native console so we don't recurse if users overwrite global.console
 const nativeConsole = globalThis.console
+
+// log file configuration
+let logFilePath = null
+let logFileStream = null
 
 // build a passthrough object with all native console props/methods bound correctly
 const passthrough = {}
@@ -34,13 +39,27 @@ const timestamp = () => {
 const formatArgs = (args, colorize) =>
   args.map(a => typeof a === 'string' ? colorize(a) : colorize(util.inspect(a, INSPECT)))
 
+const formatArgsPlain = (args) =>
+  args.map(a => typeof a === 'string' ? a : util.inspect(a, { ...INSPECT, colors: false }))
+
+const writeToFile = (level, timeStr, args) => {
+  if (!logFileStream) return
+  const { code } = LEVELS[level]
+  const parts = formatArgsPlain(args)
+  const line = `${timeStr} ${code} ${parts.join(' ')}\n`
+  logFileStream.write(line)
+}
+
 const emit = (level, args) => {
   const { code, badge, msg, out } = LEVELS[level]
-  const time = chalk.gray(timestamp())
+  const timeStr = timestamp()
+  const time = chalk.gray(timeStr)
   const label = badge(` ${code} `)
   const parts = formatArgs(args, msg)
   // log -> stdout, error -> stderr, matching Node's semantics
   nativeConsole[out](time, label, ...parts)
+  // write to file if configured
+  writeToFile(level, timeStr, args)
   if (level === 'fatal') process.exit(1)
 }
 
@@ -51,11 +70,33 @@ function warn(...args)  { emit('warn', args) }
 function error(...args) { emit('error', args) }
 function fatal(...args) { emit('fatal', args) }
 
+// configure log file output
+function setLogFile(filePath) {
+  // close existing stream if any
+  if (logFileStream) {
+    logFileStream.end()
+    logFileStream = null
+  }
+
+  if (filePath) {
+    logFilePath = filePath
+    logFileStream = fs.createWriteStream(filePath, { flags: 'a' })
+
+    // handle errors
+    logFileStream.on('error', (err) => {
+      nativeConsole.error('Failed to write to log file:', err)
+    })
+  } else {
+    logFilePath = null
+  }
+}
+
 export const console = {
   ...passthrough,
   debug,
   info,
   warn,
   error,
-  fatal
+  fatal,
+  setLogFile
 }
